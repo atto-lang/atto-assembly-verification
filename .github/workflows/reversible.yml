@@ -1,0 +1,12 @@
+name: Reversible counter
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  counter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y z3
+      - run: sh reversible/test.sh
