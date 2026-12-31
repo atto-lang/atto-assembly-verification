@@ -66,3 +66,18 @@
   (and (bvult s (_ bv16 32)) (distinct at (bvmul ((_ zero_extend 32) s) (_ bv8 64))))))
 (check-sat)
 (pop 1)
+
+; 5. v5 atomics: offset & (size-4), four-byte access, for the sizes in query 3. The access stays in
+; the memory itself, without padding, and is always aligned.
+(push 1)
+(declare-const o (_ BitVec 32))
+(declare-const size (_ BitVec 32))
+(define-fun masked () (_ BitVec 32) (bvand o (bvsub size (_ bv4 32))))
+(assert (and (bvuge size (_ bv256 32)) (bvule size (_ bv1048576 32))))
+(assert (= (bvand size (bvsub size (_ bv1 32))) (_ bv0 32)))
+(assert (or
+  (bvugt (bvadd masked (_ bv4 32)) size)
+  (distinct (bvand masked (_ bv3 32)) (_ bv0 32))
+  (and (bvule o (bvsub size (_ bv4 32))) (= (bvand o (_ bv3 32)) (_ bv0 32)) (distinct masked o))))
+(check-sat)
+(pop 1)
