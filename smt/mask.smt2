@@ -42,3 +42,27 @@
   (and (bvule (bvadd wide c w) limit) (distinct masked wide))))
 (check-sat)
 (pop 1)
+
+; 3. Implemented v4 lowering: offset & (size-1), four-byte access, power-of-two size from 2^8 to
+; 2^20, followed by 16 padding bytes.
+(push 1)
+(declare-const o (_ BitVec 32))
+(declare-const size (_ BitVec 32))
+(define-fun masked () (_ BitVec 32) (bvand o (bvsub size (_ bv1 32))))
+(assert (and (bvuge size (_ bv256 32)) (bvule size (_ bv1048576 32))))
+(assert (= (bvand size (bvsub size (_ bv1 32))) (_ bv0 32)))
+(assert (or
+  (bvugt (bvadd masked (_ bv4 32)) (bvadd size (_ bv16 32)))
+  (and (bvule o (bvsub size (_ bv4 32))) (distinct masked o))))
+(check-sat)
+(pop 1)
+
+; 4. v4 actor slots: 16 eight-byte references in 128 bytes of instance memory.
+(push 1)
+(declare-const s (_ BitVec 32))
+(define-fun at () (_ BitVec 64) (bvshl ((_ zero_extend 32) (bvand s (_ bv15 32))) (_ bv3 64)))
+(assert (or
+  (bvugt (bvadd at (_ bv8 64)) (_ bv128 64))
+  (and (bvult s (_ bv16 32)) (distinct at (bvmul ((_ zero_extend 32) s) (_ bv8 64))))))
+(check-sat)
+(pop 1)
