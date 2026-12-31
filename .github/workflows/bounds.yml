@@ -16,3 +16,7 @@ jobs:
             echo "$model $result"
             test "$result" = unsat
           done
+      - run: |
+          result=$(z3 smt/mask.smt2)
+          echo "smt/mask.smt2 $result"
+          test "$result" = "$(printf 'unsat\nunsat')"
