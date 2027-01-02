@@ -20,3 +20,8 @@ jobs:
           result=$(z3 smt/mask.smt2)
           echo "smt/mask.smt2 $result"
           test "$result" = "$(printf 'unsat\nunsat\nunsat\nunsat\nunsat')"
+      # Two answers for each query: what it assumes can happen, and nothing breaks the claim.
+      - run: |
+          result=$(z3 smt/mask-v9.smt2 | tr '\n' ' ')
+          echo "smt/mask-v9.smt2 $result"
+          test "$result" = "sat unsat sat unsat sat unsat sat unsat sat unsat "
