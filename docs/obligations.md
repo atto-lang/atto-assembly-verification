@@ -16,4 +16,4 @@ Assumptions: the base, size and limit are trusted and not themselves mispredicte
 
 `smt/mask-v9.smt2` has five queries: accesses of eight bytes in v7, single accesses in v9, one round of a copy, comparison or clearing loop, the two places of the kept tail, and a tail behind the words of a message or reply. Each is asked twice. `sat` says that its assumptions do not contradict each other, and `unsat` proves the claim.
 
-The models are written by hand from the two backends, and nothing ties them to the code. The tests of the backends count the masks in the machine code from Cranelift and in the optimized LLVM IR. Still open: that clang keeps them in machine code, branch targets and returns that another tenant could steer, and channels that two tenants share on one core.
+The models are written by hand from the two backends, and nothing ties them to the code. The tests of the backends count the masks in the machine code of sample modules. Still open: a check of the masks in the machine code of every module, branch targets and returns that another tenant could steer, and channels that two tenants share on one core.
